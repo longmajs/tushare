@@ -30,6 +30,8 @@ from tushare.stock.market_core import (
     ParseError,
     RateLimited,
     UnsupportedFeature,
+    fetch_kline,
+    fetch_realtime,
     fetch_sina_realtime_quotes,
     fetch_tencent_k_data,
     fetch_tick_data,
@@ -1338,9 +1340,15 @@ def get_k_data(code=None, start='', end='',
                ktype='D', autype='qfq',
                index=False,
                retry_count=3,
-               pause=0.001):
+               pause=0.001,
+               source=None):
     """
     获取k线数据（默认使用新版公共源引擎，可通过TS_MARKET_LEGACY=1切回旧实现）。
+
+    Parameters
+    ----------
+    source : str or None
+        'tencent', 'tdx', 'auto' (按 prefer_sources 顺序尝试), None 等同 'auto'
     """
     if is_legacy_mode():
         return _legacy_get_k_data(
@@ -1353,13 +1361,14 @@ def get_k_data(code=None, start='', end='',
             retry_count=retry_count,
             pause=pause,
         )
-    return fetch_tencent_k_data(
+    return fetch_kline(
         code=code,
         start=start,
         end=end,
         ktype=ktype,
         autype=autype,
         index=index,
+        source=source,
     )
 
 
@@ -1438,13 +1447,18 @@ def get_today_all():
     return fetch_today_all()
 
 
-def get_realtime_quotes(symbols=None):
+def get_realtime_quotes(symbols=None, source=None):
     """
     获取实时行情（强制携带Referer避免403）。
+
+    Parameters
+    ----------
+    source : str or None
+        'sina', 'tdx', 'auto' (按 prefer_sources 顺序尝试), None 等同 'auto'
     """
     if is_legacy_mode():
         return _legacy_get_realtime_quotes(symbols=symbols)
-    return fetch_sina_realtime_quotes(symbols=symbols)
+    return fetch_realtime(symbols=symbols, source=source)
 
 
 def get_today_ticks(code=None, retry_count=3, pause=0.001):
