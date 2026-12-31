@@ -306,6 +306,56 @@ def _fetch_with_fallback(sources: List[str], fetchers: Dict[str, Callable], **kw
 
 
 
+def fetch_kline(code=None, start="", end="", ktype="D", autype="qfq", index=False, source=None):
+    """Fetch K-line data with source selection and automatic fallback.
+
+    Parameters
+    ----------
+    source : str or None
+        'tencent', 'tdx', or 'auto' (try prefer_sources in order).
+        None defaults to 'auto'.
+    """
+    if source is None or source == "auto":
+        sources = _CONFIG.prefer_sources
+    else:
+        sources = [source]
+
+    fetchers = {
+        "tencent": fetch_tencent_k_data,
+        "tdx": fetch_tdx_k_data,
+    }
+    # sina has no K-line endpoint; skip it silently
+    return _fetch_with_fallback(
+        sources, fetchers,
+        code=code, start=start, end=end, ktype=ktype, autype=autype, index=index,
+    )
+
+
+def fetch_realtime(symbols=None, source=None):
+    """Fetch realtime quotes with source selection and automatic fallback.
+
+    Parameters
+    ----------
+    source : str or None
+        'sina', 'tdx', or 'auto' (try prefer_sources in order).
+        None defaults to 'auto'.
+    """
+    if source is None or source == "auto":
+        sources = _CONFIG.prefer_sources
+    else:
+        sources = [source]
+
+    fetchers = {
+        "sina": fetch_sina_realtime_quotes,
+        "tdx": fetch_tdx_realtime_quotes,
+    }
+    # tencent has no realtime endpoint; skip it silently
+    return _fetch_with_fallback(
+        sources, fetchers,
+        symbols=symbols,
+    )
+
+
 def _parse_json_assignment(raw_text: str) -> dict:
     text = raw_text.strip()
     if "=" in text and text[0] not in "[{":

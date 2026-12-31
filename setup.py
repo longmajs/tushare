@@ -86,6 +86,7 @@ setup(
         'pro': ['pyzmq>=16.0.0', 'msgpack>=0.5.6'],
         'tdx': ['pytdx>=1.72'],
         'quant': ['mplfinance>=0.12.0a0', 'pyarrow>=10.0.0'],
+        'webapp': ['streamlit>=1.24.0', 'plotly>=5.14.0', 'pypinyin>=0.49.0'],
     },
     keywords='Global Financial Data',
     classifiers=['Development Status :: 4 - Beta',
